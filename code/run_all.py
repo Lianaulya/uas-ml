@@ -50,8 +50,8 @@ def main() -> None:
 
     repo_dir = Path(__file__).resolve().parents[1]
     code_dir = Path(__file__).resolve().parent
-    output_dir = code_dir / "outputs"
-    model_dir = code_dir / "models"
+    output_dir = repo_dir / "outputs"
+    model_dir = repo_dir / "models"
     data_root = Path(args.data_root).expanduser().resolve()
     python = sys.executable
 
