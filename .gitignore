@@ -1,17 +1,21 @@
-# Datasets (NEVER push raw data to GitHub)
-data/
-uas_ml_data/
-*.zip
-*.parquet
-
-# Python / Jupyter
-__pycache__/
-*.py[cod]
-.ipynb_checkpoints/
-venv/
+# Python environments and generated outputs
 .venv/
-ml_venv/
+.cache/
+tmp/
+__pycache__/
+*.pyc
 
-# OS
-.DS_Store
-Thumbs.db
+# Supplied datasets and local extracted data
+data/*
+!data/.gitkeep
+
+# Model binaries stay local. Summary JSON and charts are kept with the code so
+# the report can be reviewed without rerunning the full training jobs.
+models/*
+outputs/*
+reports/*
+!models/.gitkeep
+!outputs/.gitkeep
+!reports/.gitkeep
+!outputs/task*_summary.json
+!outputs/task*.png

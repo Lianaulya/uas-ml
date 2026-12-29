@@ -1,84 +1,134 @@
-"""Single-command orchestrator to reproduce ALL UAS ML tables, charts, report PDF, and CSVs.
+"""Reproduce the three UAS tasks from the extracted datasets.
 
-Usage:
-    python code/run_all.py --data-root C:\\path\\to\\uas_ml_data
+The raw datasets stay outside the repository. The orchestrator accepts both
+the supplied folder name ``retail`` and the name used by the upstream work,
+``ritel``.
 """
+
+from __future__ import annotations
 
 import argparse
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 
-def find_task_dir(root: str, marker_file: str) -> str:
-    for dirpath, _, files in os.walk(root):
-        if marker_file in files:
-            return dirpath
-    raise FileNotFoundError(f"Could not find {marker_file} under {root}")
+def find_task_dir(data_root: Path, roots: tuple[str, ...], marker: str) -> Path:
+    for root_name in roots:
+        base = data_root / root_name
+        if not base.exists():
+            continue
+        for current, _, files in os.walk(base):
+            if marker in files:
+                return Path(current)
+    names = ", ".join(roots)
+    raise FileNotFoundError(f"Tidak menemukan {marker} di bawah {names} pada {data_root}")
 
 
-def run_step(cmd: list[str], title: str):
-    print(f"\n{'=' * 75}\n{title}\n{'=' * 75}", flush=True)
-    res = subprocess.run(cmd)
-    if res.returncode != 0:
-        raise SystemExit(f"Step failed ({title}) with exit code {res.returncode}")
+def run_step(command: list[str], title: str) -> None:
+    print(f"\n{'=' * 76}\n{title}\n{'=' * 76}", flush=True)
+    result = subprocess.run(command)
+    if result.returncode:
+        raise SystemExit(f"Langkah gagal: {title} (exit code {result.returncode})")
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--data-root", required=True, help="Root folder containing extracted fraud/, ritel/, segmentasi/ folders")
-    parser.add_argument("--skip-tasks", nargs="*", default=[], help="Optional task numbers to skip (e.g. 1 2 3)")
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Jalankan seluruh pipeline UAS ML")
+    parser.add_argument(
+        "--data-root",
+        required=True,
+        help="Folder induk hasil ekstraksi yang berisi fraud, retail/ritel, dan segmentasi",
+    )
+    parser.add_argument(
+        "--skip-tasks",
+        nargs="*",
+        default=[],
+        help="Nomor tugas yang dilewati, misalnya 1 2",
+    )
     args = parser.parse_args()
 
-    code_dir = os.path.dirname(os.path.abspath(__file__))
-    repo_dir = os.path.dirname(code_dir)
-    out_dir = os.path.join(code_dir, "outputs")
-    model_dir = os.path.join(code_dir, "models")
-    py = sys.executable
+    repo_dir = Path(__file__).resolve().parents[1]
+    code_dir = Path(__file__).resolve().parent
+    output_dir = code_dir / "outputs"
+    model_dir = code_dir / "models"
+    data_root = Path(args.data_root).expanduser().resolve()
+    python = sys.executable
 
     if "1" not in args.skip_tasks:
-        fraud_dir = find_task_dir(os.path.join(args.data_root, "fraud"), "fitur.csv")
-        run_step([
-            py, os.path.join(code_dir, "task1_fraud.py"),
-            "--data-dir", fraud_dir,
-            "--out-dir", out_dir,
-            "--model-dir", model_dir,
-            "--sub-path", os.path.join(repo_dir, "prediksi_klasifikasi.csv"),
-        ], "STEP 1: FRAUD DETECTION (TASK 1)")
+        fraud_dir = find_task_dir(data_root, ("fraud",), "fitur.csv")
+        run_step(
+            [
+                python,
+                str(code_dir / "task1_fraud.py"),
+                "--data-dir",
+                str(fraud_dir),
+                "--out-dir",
+                str(output_dir),
+                "--model-dir",
+                str(model_dir),
+                "--sub-path",
+                str(repo_dir / "prediksi_klasifikasi.csv"),
+            ],
+            "TUGAS 1: DETEKSI FRAUD",
+        )
 
     if "2" not in args.skip_tasks:
-        ritel_dir = find_task_dir(os.path.join(args.data_root, "ritel"), "train.csv")
-        run_step([
-            py, os.path.join(code_dir, "task2_ritel.py"),
-            "--data-dir", ritel_dir,
-            "--out-dir", out_dir,
-            "--model-dir", model_dir,
-            "--sub-path", os.path.join(repo_dir, "prediksi_regresi.csv"),
-        ], "STEP 2: RETAIL SALES FORECASTING (TASK 2)")
+        retail_dir = find_task_dir(data_root, ("retail", "ritel"), "train.csv")
+        run_step(
+            [
+                python,
+                str(code_dir / "task2_ritel.py"),
+                "--data-dir",
+                str(retail_dir),
+                "--out-dir",
+                str(output_dir),
+                "--model-dir",
+                str(model_dir),
+                "--sub-path",
+                str(repo_dir / "prediksi_regresi.csv"),
+            ],
+            "TUGAS 2: PERAMALAN PENJUALAN RITEL",
+        )
 
     if "3" not in args.skip_tasks:
-        seg_dir = find_task_dir(os.path.join(args.data_root, "segmentasi"), "customers.parquet")
-        run_step([
-            py, os.path.join(code_dir, "task3_segmentasi.py"),
-            "--data-dir", seg_dir,
-            "--out-dir", out_dir,
-            "--model-dir", model_dir,
-            "--sub-path", os.path.join(repo_dir, "cluster.csv"),
-        ], "STEP 3: CUSTOMER SEGMENTATION (TASK 3)")
+        segment_dir = find_task_dir(data_root, ("segmentasi",), "customers.parquet")
+        run_step(
+            [
+                python,
+                str(code_dir / "task3_segmentasi.py"),
+                "--data-dir",
+                str(segment_dir),
+                "--out-dir",
+                str(output_dir),
+                "--model-dir",
+                str(model_dir),
+                "--sub-path",
+                str(repo_dir / "cluster.csv"),
+            ],
+            "TUGAS 3: SEGMENTASI PELANGGAN",
+        )
 
-    run_step([
-        py, os.path.join(code_dir, "generate_report.py"),
-        "--out-dir", out_dir,
-        "--pdf-path", os.path.join(repo_dir, "laporan.pdf"),
-    ], "STEP 4: GENERATE LAPORAN.PDF")
-
-    run_step([
-        py, os.path.join(code_dir, "validate_submissions.py"),
-        "--repo-dir", repo_dir,
-        "--data-root", args.data_root,
-    ], "STEP 5: VALIDATE ALL 3 SUBMISSION CSVs")
-
-    print("\nALL UAS ML PIPELINE STEPS COMPLETED SUCCESSFULLY!")
+    run_step(
+        [
+            python,
+            str(code_dir / "build_report.py"),
+            "--pdf-path",
+            str(repo_dir / "laporan.pdf"),
+        ],
+        "MEMBANGUN LAPORAN.PDF",
+    )
+    run_step(
+        [
+            python,
+            str(code_dir / "validate_submissions.py"),
+            "--repo-dir",
+            str(repo_dir),
+            "--data-root",
+            str(data_root),
+        ],
+        "MEMERIKSA TIGA CSV PENGUMPULAN",
+    )
 
 
 if __name__ == "__main__":

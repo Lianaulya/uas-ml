@@ -672,7 +672,7 @@ def run_task2(data_dir: str, out_dir: str, model_dir: str, sub_path: str):
     fi = pd.Series(m_lgb.feature_importances_, index=FEATURE_COLS_ALL).sort_values(ascending=True).tail(15)
     fig, ax = plt.subplots(figsize=(8.5, 5.2))
     fi.plot(kind="barh", color="#2a9d8f", ax=ax)
-    ax.set_title("Task 2 (Ritel): 15 Fitur Terpenting — LightGBM Tweedie")
+    ax.set_title("Task 2 (Ritel): 15 Fitur Terpenting - LightGBM Tweedie")
     ax.set_xlabel("Split Importance")
     plt.tight_layout()
     plt.savefig(os.path.join(out_dir, "task2_feature_importance.png"), dpi=160)
@@ -684,7 +684,7 @@ def run_task2(data_dir: str, out_dir: str, model_dir: str, sub_path: str):
     short_labels = ["Baseline\n(Avg 4W)", "LGB Tweedie\n(All)", "XGB Tweedie\n(All)", "LGB Poisson\n(All)", "LGB Tweedie\n(No Promo)", "Blend\n(LGB+XGB)"]
     colors = ["#6c757d", "#2a9d8f", "#457b9d", "#e9c46a", "#e76f51", "#1d3557"]
     axes[0].bar(short_labels, df_res["WAPE"], color=colors)
-    axes[0].set_title("Perbandingan WAPE Validasi (%) — Lebih Rendah Lebih Baik")
+    axes[0].set_title("Perbandingan WAPE Validasi (%) - Lebih Rendah Lebih Baik")
     axes[0].set_ylabel("WAPE (%)")
     for i, v in enumerate(df_res["WAPE"]):
         axes[0].text(i, v + 0.3, f"{v:.2f}%", ha="center", fontsize=8)

@@ -9,7 +9,7 @@ Pipeline strictly follows KAMUS.md & TUGAS.md:
 6. Compare 3 clustering algorithms (MiniBatchKMeans, Birch, GaussianMixture) across multiple K values.
 7. Stability test: 3 seeds of best approach (mean pairwise ARI & co-assignment rate, permutation-invariant).
 8. Temporal validation: build features strictly up to day 540 (reviews filtered by review_day <= 540!)
-   for customers registered by day 540; evaluate separation of log1p(orders), log1p(paid_rp),
+   for customers registered by day 540, then evaluate separation of log1p(orders), log1p(paid_rp),
    log1p(purchase_days) on days 541-630!
 9. Rebuild final segments on all 500,000 customers up to day 630 -> save cluster.csv.
 """
@@ -749,7 +749,7 @@ def run_task3(data_dir: str, out_dir: str, model_dir: str, sub_path: str):
     axes[0].set_yticklabels(short, fontsize=7.5)
     axes[0].invert_yaxis()
     axes[0].set_xlabel("Mean Future Eta² (Days 541-630, log1p)")
-    axes[0].set_title("Pemisahan Perilaku Masa Depan (Days 541–630)")
+    axes[0].set_title("Pemisahan Perilaku Masa Depan (Days 541-630)")
 
     axes[1].barh(y_pos, df_exp["silhouette"], color=colors)
     axes[1].set_yticks(y_pos)
@@ -773,8 +773,8 @@ def run_task3(data_dir: str, out_dir: str, model_dir: str, sub_path: str):
 
     tv_pdf = pd.DataFrame(tv_profile)
     axes[1].bar(tv_pdf["cluster"].astype(str), tv_pdf["mean_fut_paid_rp"] / 1000.0, color="#2a9d8f")
-    axes[1].set_xlabel("Cluster ID (Dibentuk dari Hari 1–540)")
-    axes[1].set_ylabel("Rata-rata Belanja Hari 541–630 (Rp ribu)")
+    axes[1].set_xlabel("Cluster ID (Dibentuk dari Hari 1-540)")
+    axes[1].set_ylabel("Rata-rata Belanja Hari 541-630 (Rp ribu)")
     axes[1].set_title("Validasi Temporal: Belanja 90 Hari Berikutnya")
     plt.tight_layout()
     plt.savefig(os.path.join(out_dir, "task3_segments_and_validation.png"), dpi=160)

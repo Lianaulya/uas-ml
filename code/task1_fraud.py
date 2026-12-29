@@ -264,7 +264,7 @@ def run_task1(data_dir: str, out_dir: str, model_dir: str, sub_path: str):
     results = []
 
     # ------------------------------------------------------------------
-    # EXPERIMENT A: BASE 80 FEATURES (FULL 4M TRAIN) — Linear SGD & LightGBM
+    # EXPERIMENT A: BASE 80 FEATURES (FULL 4M TRAIN) - Linear SGD & LightGBM
     # ------------------------------------------------------------------
     print("\n[Exp A] Loading Base 80 features (4M train + 500k val) ...")
     X_tr_base = load_parquet_cols(train_files, base_80_cols, signal_cols)
@@ -494,7 +494,7 @@ def run_task1(data_dir: str, out_dir: str, model_dir: str, sub_path: str):
     del dtr_80, dva_80
     gc.collect()
 
-    # C2: XGBoost Top-80 FULL 4M (histogram method — fast & memory efficient!)
+    # C2: XGBoost Top-80 FULL 4M (histogram method - fast & memory efficient!)
     t0 = time.time()
     m_xgb_80 = xgb.XGBClassifier(
         objective="binary:logistic",
@@ -647,7 +647,7 @@ def run_task1(data_dir: str, out_dir: str, model_dir: str, sub_path: str):
     ds = best_q["daily_stats"]
     axes[0].bar(ds["day"], ds["total_fraud"], color="#e9ecef", edgecolor="#adb5bd", label="Total Fraud/Hari")
     axes[0].bar(ds["day"], ds["caught"], color="#2a9d8f", label="Tertangkap (Top-250)")
-    axes[0].set_xlabel("Hari Validasi (161–180)")
+    axes[0].set_xlabel("Hari Validasi (161-180)")
     axes[0].set_ylabel("Jumlah Transaksi Fraud")
     axes[0].set_title(f"Simulasi Antrean 250/Hari ({best_name})")
     axes[0].legend(fontsize=8)

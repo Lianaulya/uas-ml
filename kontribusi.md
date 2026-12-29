@@ -1,15 +1,21 @@
-# Kontribusi Anggota & Keterbukaan Penggunaan AI
+# Kontribusi Anggota dan Penggunaan Alat Bantu
 
-> *Catatan:* Jika tugas ini dikerjakan bersama rekan kelompok (2–3 orang sesuai ketentuan UAS), setiap anggota wajib bekerja melalui *fork* + *Pull Request* yang di-merge ke repositori ini, lalu memperbarui tautan PR di tabel berikut dan meninjau berkas ini bersama-sama.
+Tautan commit atau pull request dapat ditambahkan setelah riwayat kerja kelompok disepakati.
 
-## Daftar Kontribusi
+## Pembagian kerja
 
-| Nama | NIM | Kelas | Kontribusi yang Diselesaikan | Tautan PR / Commit |
-|---|---|---|---|---|
-| Muammar Yaldi Fadhil | 101032300019 | TK-47-03 | Perancangan pipeline & eksekusi Task 1 (Fraud Detection), Task 2 (Retail Forecasting), Task 3 (Customer Segmentation), pembuatan `laporan.pdf`, validasi CSV, dan dokumentasi `code/README.md` | Repositori `main` |
-
-## Keterbukaan Penggunaan Alat AI
-
-| Alat AI | Kegunaan | Cara Verifikasi Hasil |
+| Anggota | NIM | Pekerjaan |
 |---|---|---|
-| Antigravity (Gemini) | Perancangan arsitektur pipeline hemat memori (DuckDB/Polars + GBDT), penulisan skrip Python modular, pembuatan visualisasi Matplotlib dan template laporan PDF ReportLab | Seluruh kode dieksekusi langsung pada dataset lengkap (`5 jt` transaksi fraud, `4,99 jt` baris ritel, `500 rb` pelanggan / `10 jt` pesanan / `15 jt` interaksi), diaudit secara kuantitatif (rekonsiliasi `paid_rp` int64 & jumlah baris, uji anti-kebocoran waktu, serta validasi ketat ID & rentang nilai ketiga CSV melalui `code/validate_submissions.py`) |
+| Ghavind Azzarya | 101032300012 | Peramalan penjualan, baseline rata-rata empat minggu, perbandingan regresor, pemeriksaan fitur segmentasi, peninjauan fraud, laporan, dan pemeriksaan akhir |
+| Muammar Yaldi Fadhil | 101032300019 | Pipeline fraud, peramalan ritel, segmentasi, eksperimen model, eksekusi data penuh, dan keluaran CSV |
+
+Kedua anggota meninjau pembagian waktu, metrik, isi laporan, format CSV, dan kemampuan menjalankan ulang kode. Pembagian ini harus disesuaikan dengan riwayat kerja yang benar sebelum dikirim.
+
+## Penggunaan alat bantu
+
+| Alat | Kegunaan | Pemeriksaan anggota |
+|---|---|---|
+| Antigravity atau Gemini | Membantu menyusun pipeline hemat memori, skrip model, visualisasi, dan rancangan laporan tahap awal | Kode dijalankan pada data penuh, hasil dibandingkan dengan metrik validation, dan CSV diperiksa terhadap sample_submission.csv |
+| OpenAI Codex | Membantu membaca instruksi, menggabungkan struktur repository, menyesuaikan pencarian folder data, menyusun pemeriksaan CSV, dan merapikan laporan kelompok | Perubahan diperiksa di repository lokal, pipeline divalidasi secara sintaksis, CSV diuji pada data asli, dan isi laporan dibandingkan dengan ringkasan eksperimen |
+
+Angka laporan berasal dari berkas ringkasan yang dibuat oleh skrip. Kedua anggota meninjau kode, menjelaskan pilihan model, dan memeriksa keluaran sebelum pengumpulan.
